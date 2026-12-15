@@ -43,7 +43,7 @@
   },
   "packageManager": "yarn@1.22.22",
   "resolutions": {
-    "**/mongoose": "8.24.14",
+    "**/mongoose": "9.13.5",
     "**/multer": "^2.5.0",
     "**/body-parser": "^1.20.9",
     "**/qs": "^6.17.2",

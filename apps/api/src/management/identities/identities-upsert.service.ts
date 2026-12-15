@@ -1,6 +1,6 @@
 import { AbstractIdentitiesService } from '~/management/identities/abstract-identities.service';
 import { AbstractSchema } from '~/_common/abstracts/schemas/abstract.schema';
-import { Document, FilterQuery, ModifyResult, Query, QueryOptions } from 'mongoose';
+import { Document, QueryFilter, ModifyResult, Query, QueryOptions } from 'mongoose';
 import { IdentitiesUpsertDto } from '~/management/identities/_dto/identities.dto';
 import { BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
 import { Identities } from '~/management/identities/_schemas/identities.schema';
@@ -10,7 +10,7 @@ import { IdentityState } from '~/management/identities/_enums/states.enum';
 
 export class IdentitiesUpsertService extends AbstractIdentitiesService {
   public async upsertWithFingerprint<T extends AbstractSchema | Document>(
-    filters: FilterQuery<T>,
+    filters: QueryFilter<T>,
     data?: IdentitiesUpsertDto,
     options?: QueryOptions<T>,
     extra?: { force?: boolean },
@@ -20,7 +20,7 @@ export class IdentitiesUpsertService extends AbstractIdentitiesService {
       ...extra,
     };
     data = this.transformNullsToString(data);
-    const identity = await this.model.findOne<Identities>(filters).exec();
+    const identity = await this.model.findOne(filters as QueryFilter<Identities>).exec();
     this.logger.log(`Upserting identity with filters ${JSON.stringify(filters)}`);
     const crushedUpdate = toPlainAndCrush(omit(data || {}, ['$setOnInsert']));
     const crushedSetOnInsert = toPlainAndCrush(data.$setOnInsert || {});
@@ -149,7 +149,7 @@ export class IdentitiesUpsertService extends AbstractIdentitiesService {
     ];
   }
   public async checkFingerprint<T extends AbstractSchema | Document>(
-    filters: FilterQuery<T>,
+    filters: QueryFilter<T>,
     fingerprint: string,
     extra: { force?: boolean } = { force: false },
   ): Promise<void> {
@@ -157,12 +157,9 @@ export class IdentitiesUpsertService extends AbstractIdentitiesService {
       return;
     }
     const identity = await this.model
-      .findOne(
-        { ...filters, fingerprint },
-        {
-          _id: 1,
-        },
-      )
+      .findOne({ ...filters, fingerprint } as QueryFilter<Identities>, {
+        _id: 1,
+      })
       .exec();
     if (identity) {
       this.logger.debug(`Fingerprint matched for <${identity._id}> (${fingerprint}).`);

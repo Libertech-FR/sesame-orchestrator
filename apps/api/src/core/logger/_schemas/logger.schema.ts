@@ -38,9 +38,8 @@ export class Logger extends AbstractSchema {
 
 export const LoggerSchema = SchemaFactory.createForClass(Logger).pre(
   'save',
-  function (this: Logger, next: () => void): void {
+  async function (this: Logger): Promise<void> {
     this.context = this.context.toLocaleLowerCase() || DEFAULT_CONTEXT;
     this.concerned = this.concerned.toLocaleLowerCase() || null;
-    next();
   },
 );

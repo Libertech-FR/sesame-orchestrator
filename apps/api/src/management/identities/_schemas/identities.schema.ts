@@ -1,7 +1,7 @@
 import { IdentityLifecycleDefault } from './../_enums/lifecycle.enum';
 import { inetOrgPerson, inetOrgPersonSchema } from './_parts/inetOrgPerson.part';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Document, Schema as MongooseSchema, Types } from 'mongoose';
 import { AbstractSchema } from '~/_common/abstracts/schemas/abstract.schema';
 import { IdentityState } from '../_enums/states.enum';
 import { AdditionalFieldsPart, AdditionalFieldsPartSchema } from './_parts/additionalFields.part.schema';
@@ -85,7 +85,8 @@ export class Identities extends AbstractSchema {
   public primaryEmployeeNumber: string;
 }
 
-export const IdentitiesSchema = SchemaFactory.createForClass(Identities)
+// Type explicite : l'inférence de mongoose 9 dépasse la profondeur max lors de l'émission des .d.ts (TS2589)
+export const IdentitiesSchema: MongooseSchema<Identities> = SchemaFactory.createForClass(Identities)
   .plugin(historyPlugin, {
     collectionName: Identities.name,
     ignoredFields: ['lastSync', 'fingerprint'],

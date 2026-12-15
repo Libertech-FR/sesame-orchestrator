@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Document, FilterQuery, Model, ModifyResult, Query, SaveOptions, Types } from 'mongoose';
+import { Document, QueryFilter, Model, ModifyResult, Query, SaveOptions, Types } from 'mongoose';
 import { AbstractServiceSchema } from '~/_common/abstracts/abstract.service.schema';
 import { AbstractSchema } from '~/_common/abstracts/schemas/abstract.schema';
 import { Groups } from './_schemas/groups.schema';
@@ -57,7 +57,7 @@ export class GroupFamiliesService extends AbstractServiceSchema<GroupFamilies> {
   }
 
   protected async ensureNameAvailable(name: string, excludeId?: Types.ObjectId): Promise<void> {
-    const filter: FilterQuery<GroupFamilies> = { name: name?.trim() };
+    const filter: QueryFilter<GroupFamilies> = { name: name?.trim() };
     if (excludeId) filter._id = { $ne: excludeId };
     if (await this._model.exists(filter).exec()) {
       throw new ConflictException(`La famille <${name}> existe déjà`);

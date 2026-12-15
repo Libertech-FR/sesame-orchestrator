@@ -2,7 +2,7 @@ import { AbstractIdentitiesService } from '~/management/identities/abstract-iden
 import { AbstractSchema } from '~/_common/abstracts/schemas/abstract.schema';
 import {
   Document,
-  FilterQuery,
+  QueryFilter,
   ModifyResult,
   MongooseBaseQueryOptions,
   Query,
@@ -204,7 +204,7 @@ export class IdentitiesCrudService extends AbstractIdentitiesService {
     lifecycle: IdentityLifecycleDefault | string,
     options?: QueryOptions<T> & { rawResult: true },
   ): Promise<ModifyResult<Query<T, T, any, T>>> {
-    const updated = await super.update(
+    const updated = await super.update<T>(
       _id,
       {
         lifecycle,
@@ -220,7 +220,7 @@ export class IdentitiesCrudService extends AbstractIdentitiesService {
     state: IdentityState,
     options?: QueryOptions<T> & { rawResult: true },
   ): Promise<ModifyResult<Query<T, T, any, T>>> {
-    const updated = await super.update(_id, { state }, options);
+    const updated = await super.update<T>(_id, { state }, options);
     return updated;
   }
 
@@ -262,7 +262,7 @@ export class IdentitiesCrudService extends AbstractIdentitiesService {
 
   public async countAll<T extends AbstractSchema | Document>(
     filters: {
-      [key: string]: FilterQuery<T>;
+      [key: string]: QueryFilter<T>;
     },
     options?: (CountOptions & MongooseBaseQueryOptions<T>) | null,
   ) {
@@ -278,7 +278,7 @@ export class IdentitiesCrudService extends AbstractIdentitiesService {
             {
               ...filter,
               deletedFlag: { $ne: true },
-            },
+            } as QueryFilter<Identities>,
             options as any,
           )
           .then((count) => [key, count]),

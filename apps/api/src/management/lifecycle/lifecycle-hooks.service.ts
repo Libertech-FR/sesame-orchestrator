@@ -348,7 +348,7 @@ export class LifecycleHooksService extends AbstractLifecycleService {
                       ...(hasMutation ? { state: IdentityState.TO_SYNC } : {}),
                     },
                   },
-                  { new: true },
+                  { returnDocument: 'after' },
                 );
 
                 if (!updated) {
@@ -594,7 +594,7 @@ export class LifecycleHooksService extends AbstractLifecycleService {
             },
           },
           {
-            new: true,
+            returnDocument: 'after',
             upsert: false,
           },
         );

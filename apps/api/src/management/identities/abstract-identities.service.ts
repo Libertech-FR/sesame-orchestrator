@@ -161,7 +161,7 @@ export abstract class AbstractIdentitiesService extends AbstractServiceSchema<Id
       { _id: identity._id, fingerprint: { $ne: fingerprint } },
       { fingerprint },
       {
-        new: true,
+        returnDocument: 'after',
       },
     );
 

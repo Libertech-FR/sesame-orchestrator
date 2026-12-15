@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   Document,
-  FilterQuery,
+  QueryFilter,
   Model,
   ModifyResult,
   MongooseBaseQueryOptions,
@@ -37,7 +37,7 @@ export abstract class AbstractServiceSchema<T extends AbstractSchema | Document 
 
   /* eslint-disable */
   public async find<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<Query<Array<T>, T, any, T>[]> {
@@ -59,7 +59,7 @@ export abstract class AbstractServiceSchema<T extends AbstractSchema | Document 
     return await this._model.find<Query<Array<T>, T, any, T>>(filter, projection, options).exec()
   }
 
-  public async count<T extends AbstractSchema | Document>(filter?: FilterQuery<T>, options?: (mongodb.CountOptions & MongooseBaseQueryOptions<T>) | null): Promise<number> {
+  public async count<T extends AbstractSchema | Document>(filter?: QueryFilter<T>, options?: (mongodb.CountOptions & MongooseBaseQueryOptions<T>) | null): Promise<number> {
     if (this.eventEmitter) {
       const eventName = [this.moduleName.toLowerCase(), this.serviceName.toLowerCase(), 'service', 'beforeCount'].join(EventEmitterSeparator)
       const beforeEvents = await this.eventEmitter?.emitAsync(
@@ -78,20 +78,20 @@ export abstract class AbstractServiceSchema<T extends AbstractSchema | Document 
   }
 
   public async trashAndCount<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<[Array<T & Query<T, T, any, T>>, number]> {
     this.logger.debug(['trashAndCount', JSON.stringify(Object.values(arguments))].join(' '))
     const trashFilter = { deletedFlag: true }
-    let trashedFilter = { ...(filter || {}), ...trashFilter } as FilterQuery<T>
+    let trashedFilter = { ...(filter || {}), ...trashFilter } as QueryFilter<T>
     trashedFilter = normalizeMongoFilterValues(trashedFilter)
     let count = await this._model.countDocuments(trashedFilter).exec()
     let data = await this._model.find<T & Query<T, T, any, T>>(trashedFilter, projection, options).exec()
     return [data, count]
   }
   public async findAndCount<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<[Array<T & Query<T, T, any, T>>, number]> {
@@ -171,7 +171,7 @@ export abstract class AbstractServiceSchema<T extends AbstractSchema | Document 
   }
 
   public async findOne<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<Query<T, T, any, T>> {
@@ -293,7 +293,7 @@ export abstract class AbstractServiceSchema<T extends AbstractSchema | Document 
           }
         } as any,
         {
-          new: true,
+          returnDocument: 'after',
           runValidators: true,
           ...options,
         } as QueryOptions<T> & { includeResultMetadata: true },
@@ -317,7 +317,7 @@ export abstract class AbstractServiceSchema<T extends AbstractSchema | Document 
   }
 
   public async upsert<T extends AbstractSchema | Document>(
-    filter: FilterQuery<T>,
+    filter: QueryFilter<T>,
     update: UpdateQuery<T>,
     options?: QueryOptions<T>
   ): Promise<ModifyResult<Query<T, T, any, T>>> {
@@ -354,7 +354,7 @@ export abstract class AbstractServiceSchema<T extends AbstractSchema | Document 
         } as any,
         {
           upsert: true,
-          new: true,
+          returnDocument: 'after',
           runValidators: true,
           ...options,
         } as QueryOptions<T> & { includeResultMetadata: true },

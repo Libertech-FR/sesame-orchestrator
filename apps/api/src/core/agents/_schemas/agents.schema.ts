@@ -4,6 +4,7 @@ import { StatePart, StatePartSchema } from '~/core/agents/_schemas/_parts/state.
 import { SecurityPart, SecurityPartSchema } from '~/core/agents/_schemas/_parts/security.part.schema';
 import { MixedValue } from '~/_common/types/mixed-value.type';
 import { historyPlugin } from '~/_common/plugins/mongoose/history.plugin';
+import { Schema as MongooseSchema } from 'mongoose';
 
 /**
  * Méthode d'authentification par défaut pour les agents.
@@ -206,7 +207,8 @@ export class Agents extends AbstractSchema {
  * automatiquement toutes les modifications dans la collection d'audits,
  * à l'exception du champ password pour des raisons de sécurité.
  */
-export const AgentsSchema = SchemaFactory.createForClass(Agents).plugin(historyPlugin, {
+// Type explicite : l'inférence de mongoose 9 dépasse la profondeur max lors de l'émission des .d.ts (TS2589)
+export const AgentsSchema: MongooseSchema<Agents> = SchemaFactory.createForClass(Agents).plugin(historyPlugin, {
   collectionName: Agents.name,
   ignoredFields: ['password'],
 });

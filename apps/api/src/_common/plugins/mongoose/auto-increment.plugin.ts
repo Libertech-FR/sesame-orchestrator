@@ -37,7 +37,7 @@ export function AutoIncrementPlugin(schema: Schema<any>, options: any): void {
 
   logger.info('AutoIncrementID called with options %O', opt);
 
-  schema.pre('save', async function (next): Promise<void> {
+  schema.pre('save', async function (): Promise<void> {
     logger.info('AutoIncrementID PreSave');
 
     // eslint-disable-next-line
@@ -100,7 +100,7 @@ export function AutoIncrementPlugin(schema: Schema<any>, options: any): void {
       const result = opt.rules(this);
       if (!result) {
         logger.info('Rule function returned false, not incrementing');
-        return next();
+        return;
       }
     }
 
@@ -114,7 +114,7 @@ export function AutoIncrementPlugin(schema: Schema<any>, options: any): void {
           $inc: { count: opt.incrementBy },
         },
         {
-          new: true,
+          returnDocument: 'after',
           fields: { count: 1, _id: 0 },
           upsert: true,
           setDefaultsOnInsert: true,
@@ -133,7 +133,5 @@ export function AutoIncrementPlugin(schema: Schema<any>, options: any): void {
     } else {
       set(this, opt.field, [leandoc.count]);
     }
-
-    return next();
   });
 }

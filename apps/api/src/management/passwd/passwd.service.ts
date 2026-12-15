@@ -21,6 +21,7 @@ import { ResetPasswordDto } from './_dto/reset-password.dto';
 import { IdentitiesCrudService } from '../identities/identities-crud.service';
 import { get } from 'radash';
 import { Identities } from '../identities/_schemas/identities.schema';
+import { QueryFilter } from 'mongoose';
 import { MailerService } from '@nestjs-modules/mailer';
 import { InitAccountDto } from '~/management/passwd/_dto/init-account.dto';
 import { ConfigService } from '@nestjs/config';
@@ -744,7 +745,7 @@ export class PasswdService extends AbstractService {
     );
   }
 
-  public async getInitOutdatedFilter() {
+  public async getInitOutdatedFilter(): Promise<QueryFilter<Identities>> {
     const params = await this.passwdadmService.getPolicies();
     return buildExpiredInitInvitationFilter(params?.initTokenTTL);
   }

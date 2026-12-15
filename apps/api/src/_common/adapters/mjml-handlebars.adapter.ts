@@ -21,21 +21,27 @@ export class MjmlHandlebarsAdapter extends HandlebarsAdapter {
     const templateDir = path.dirname(templatePath);
     const templateName = path.basename(templatePath, path.extname(templatePath));
 
-    try {
-      compileMjmlTemplate(templateDir, templateName);
-
-      const hbsPath = path.join(templateDir, `${templateName}.hbs`);
-      const mtime = existsSync(hbsPath) ? statSync(hbsPath).mtimeMs : 0;
-      if (this.compiledMtimes.get(hbsPath) !== mtime) {
-        // Le cache du HandlebarsAdapter est indexé par chemin relatif sans extension
-        const cacheKey = path.relative(baseDir, path.join(templateDir, templateName));
-        delete (this as unknown as { precompiledTemplates: Record<string, unknown> }).precompiledTemplates[cacheKey];
-        this.compiledMtimes.set(hbsPath, mtime);
-      }
-    } catch (e) {
-      return callback(e);
-    }
-
-    return super.compile(mail, callback, mailerOptions);
+    // mjml2html est asynchrone depuis MJML 5 : on attend la (re)génération du .hbs avant de déléguer
+    compileMjmlTemplate(templateDir, templateName)
+      .then(() => {
+        const hbsPath = path.join(templateDir, `${templateName}.hbs`);
+        const mtime = existsSync(hbsPath) ? statSync(hbsPath).mtimeMs : 0;
+        if (this.compiledMtimes.get(hbsPath) !== mtime) {
+          // Le cache du HandlebarsAdapter est indexé par chemin relatif sans extension
+          const cacheKey = path.relative(baseDir, path.join(templateDir, templateName));
+          delete (this as unknown as { precompiledTemplates: Record<string, unknown> }).precompiledTemplates[cacheKey];
+          this.compiledMtimes.set(hbsPath, mtime);
+        }
+      })
+      .then(
+        () => {
+          try {
+            super.compile(mail, callback, mailerOptions);
+          } catch (e) {
+            callback(e);
+          }
+        },
+        (e) => callback(e),
+      );
   }
 }

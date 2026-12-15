@@ -15,7 +15,7 @@ const logger = new Logger('MjmlTemplate');
  *
  * @returns true si le fichier .hbs a été (re)généré
  */
-export function compileMjmlTemplate(templatesDir: string, templateName: string): boolean {
+export async function compileMjmlTemplate(templatesDir: string, templateName: string): Promise<boolean> {
   const mjmlPath = path.join(templatesDir, `${templateName}.mjml`);
   if (!existsSync(mjmlPath)) {
     return false;
@@ -26,7 +26,7 @@ export function compileMjmlTemplate(templatesDir: string, templateName: string):
     return false;
   }
 
-  const { html, errors } = mjml2html(readFileSync(mjmlPath, 'utf-8'), {
+  const { html, errors } = await mjml2html(readFileSync(mjmlPath, 'utf-8'), {
     filePath: mjmlPath,
     validationLevel: 'soft',
     keepComments: false,

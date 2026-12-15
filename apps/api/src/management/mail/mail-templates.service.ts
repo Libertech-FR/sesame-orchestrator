@@ -328,7 +328,7 @@ export class MailTemplatesService implements OnApplicationBootstrap {
 
   public async renderPreviewHtml(template: string, variables?: Record<string, unknown>): Promise<string> {
     const templateName = String(template || '').trim();
-    compileMjmlTemplate(this.getTemplatesDir(), templateName);
+    await compileMjmlTemplate(this.getTemplatesDir(), templateName);
     const filePath = path.join(this.getTemplatesDir(), `${templateName}.hbs`);
     const source = await fs.readFile(filePath, 'utf8');
 
@@ -367,7 +367,7 @@ export class MailTemplatesService implements OnApplicationBootstrap {
     let hbsSource = '';
     if (format === 'mjml') {
       try {
-        const result = mjml2html(await fs.readFile(mjmlPath, 'utf8'), {
+        const result = await mjml2html(await fs.readFile(mjmlPath, 'utf8'), {
           filePath: mjmlPath,
           validationLevel: 'soft',
           keepComments: false,

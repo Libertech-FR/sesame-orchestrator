@@ -3,7 +3,7 @@ import {
   FilterSchema,
   FilterSchemaOptions,
   SearchFilterInput,
-} from '@tacxou/nestjs_module_restools/search-filter-schema';
+} from '~/_common/search-filter-schema';
 
 export type FilterGroup = Record<string, unknown>;
 

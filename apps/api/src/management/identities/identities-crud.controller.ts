@@ -2,7 +2,7 @@ import { loadManualTransitions } from '~/management/lifecycle/_functions/load-ma
 import { isManualLifecycleTransitionAllowed } from '~/management/lifecycle/_functions/is-manual-lifecycle-transition-allowed.function';
 import { BadRequestException, Body, Controller, Get, HttpStatus, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { FilterOptions, FilterSchema, SearchFilterOptions } from '@tacxou/nestjs_module_restools/search-filter-schema';
+import { FilterOptions, FilterSchema, SearchFilterOptions } from '~/_common/search-filter-schema';
 import { SearchFilterSchema } from '~/_common/decorators/search-filter-schema.decorator';
 import { filterSchemaHasKey, filterSchemaWithGroups } from '~/_common/functions/filter-schema-groups.function';
 import { Response } from 'express';

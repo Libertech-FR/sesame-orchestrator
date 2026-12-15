@@ -1,5 +1,5 @@
 import { BadRequestException, createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { DEFAULT_SCHEMA_OPTIONS, FilterSchemaOptions } from '@tacxou/nestjs_module_restools/search-filter-schema';
+import { DEFAULT_SCHEMA_OPTIONS, FilterSchemaOptions } from '~/_common/search-filter-schema';
 import { filterSchemaWithGroups } from '~/_common/functions/filter-schema-groups.function';
 
 /**

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Query, Types } from 'mongoose';
-import { FilterOptions } from '@tacxou/nestjs_module_restools/search-filter-schema';
+import { FilterOptions } from '~/_common/search-filter-schema';
 import {
   IdentityLifecycleDefault,
   IdentityLifecycleDefaultList,

@@ -12,7 +12,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiQuery, ApiTags, getSchemaPath, PartialType } from '@nestjs/swagger';
-import { FilterSchema } from '@tacxou/nestjs_module_restools/search-filter-schema';
+import { FilterSchema } from '~/_common/search-filter-schema';
 import { SearchFilterSchema } from '~/_common/decorators/search-filter-schema.decorator';
 import { Response } from 'express';
 import { AbstractController } from '~/_common/abstracts/abstract.controller';

@@ -69,7 +69,7 @@ export class BackendsService extends AbstractQueueProcessor {
             ...(disableLogs ? {} : { result: job.returnvalue }),
           },
         },
-        { new: true },
+        { returnDocument: 'after' },
       );
       if (isSyncedJob) {
         if (isSyncedJob?.concernedTo?.$ref === 'groups') {
@@ -98,7 +98,7 @@ export class BackendsService extends AbstractQueueProcessor {
             processedAt: new Date(),
           },
         },
-        { new: true },
+        { returnDocument: 'after' },
       );
     });
 
@@ -117,7 +117,7 @@ export class BackendsService extends AbstractQueueProcessor {
             },
           },
         },
-        { new: true },
+        { returnDocument: 'after' },
       );
       if (failedJob?.concernedTo?.$ref === 'groups') {
         await this.applyGroupJobResult(failedJob.concernedTo.id, null, false);
@@ -154,7 +154,7 @@ export class BackendsService extends AbstractQueueProcessor {
             ...(disableLogs ? {} : { result: payload.returnvalue }),
           },
         },
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: 'after' },
       );
       if (completedJob?.concernedTo?.$ref === 'groups') {
         await this.applyGroupJobResult(completedJob.concernedTo.id, result.jobName, jState === JobState.COMPLETED);

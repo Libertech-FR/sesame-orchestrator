@@ -1,6 +1,6 @@
 import {
   Document,
-  FilterQuery,
+  QueryFilter,
   ModifyResult,
   MongooseBaseQueryOptions,
   ProjectionType,
@@ -16,15 +16,15 @@ import mongodb from 'mongodb';
 export interface ServiceSchemaInterface {
   /* eslint-disable */
   find<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<Query<Array<T>, T, any, T>[]>
 
-  count<T extends AbstractSchema | Document>(filter?: FilterQuery<T>, options?: (mongodb.CountOptions & MongooseBaseQueryOptions<T>) | null): Promise<number>
+  count<T extends AbstractSchema | Document>(filter?: QueryFilter<T>, options?: (mongodb.CountOptions & MongooseBaseQueryOptions<T>) | null): Promise<number>
 
   findAndCount<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<[Array<T & Query<T, T, any, T>>, number]>
@@ -36,7 +36,7 @@ export interface ServiceSchemaInterface {
   ): Promise<Query<T, T, any, T>>
 
   findOne<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<Query<T, T, any, T>>

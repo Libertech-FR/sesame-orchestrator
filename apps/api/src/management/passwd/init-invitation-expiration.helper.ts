@@ -1,4 +1,4 @@
-import { FilterQuery } from 'mongoose';
+import { QueryFilter } from 'mongoose';
 import { InitStatesEnum } from '~/management/identities/_enums/init-state.enum';
 import { Identities } from '~/management/identities/_schemas/identities.schema';
 
@@ -19,7 +19,7 @@ export function getInitInvitationExpirationCutoff(
 export function buildExpiredInitInvitationFilter(
   ttlSeconds: number | string | undefined | null,
   now: Date = new Date(),
-): FilterQuery<Identities> {
+): QueryFilter<Identities> {
   return {
     initState: InitStatesEnum.SENT,
     'initInfo.initDate': { $lt: getInitInvitationExpirationCutoff(ttlSeconds, now) },
@@ -29,7 +29,7 @@ export function buildExpiredInitInvitationFilter(
 export function buildNonExpiredInitInvitationFilter(
   ttlSeconds: number | string | undefined | null,
   now: Date = new Date(),
-): FilterQuery<Identities> {
+): QueryFilter<Identities> {
   const cutoff = getInitInvitationExpirationCutoff(ttlSeconds, now);
 
   return {

@@ -16,7 +16,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import { FilterOptions, SearchFilterOptions } from '@tacxou/nestjs_module_restools/search-filter-schema';
+import { FilterOptions, SearchFilterOptions } from '~/_common/search-filter-schema';
 import { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { AbstractController } from '~/_common/abstracts/abstract.controller';

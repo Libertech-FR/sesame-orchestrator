@@ -13,10 +13,10 @@ import {
   Res,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
-import { FilterOptions, FilterSchema, SearchFilterOptions } from '@tacxou/nestjs_module_restools/search-filter-schema';
+import { FilterOptions, FilterSchema, SearchFilterOptions } from '~/_common/search-filter-schema';
 import { SearchFilterSchema } from '~/_common/decorators/search-filter-schema.decorator';
 import { Response } from 'express';
-import { FilterQuery, Types } from 'mongoose';
+import { QueryFilter, Types } from 'mongoose';
 import { AbstractController } from '~/_common/abstracts/abstract.controller';
 import { ApiCreateDecorator } from '~/_common/decorators/api-create.decorator';
 import { ApiDeletedResponseDecorator } from '~/_common/decorators/api-deleted-response.decorator';
@@ -106,7 +106,7 @@ export class GroupsController extends AbstractController {
     @Query('search') search: string,
     @Query('types') types: string | string[],
   ): Promise<Response> {
-    const $and: FilterQuery<Groups>[] = [];
+    const $and: QueryFilter<Groups>[] = [];
 
     if (search && search.trim().length > 0) {
       $and.push({
@@ -458,8 +458,8 @@ export class GroupsController extends AbstractController {
    * Filtre de la liste par type de groupe (`types=static,dynamic,super,child`) ;
    * `child` désigne les groupes générés par un supergroupe, `static` les groupes normaux non générés
    */
-  protected buildTypesFilter(types?: string | string[]): FilterQuery<Groups> | null {
-    const conditions: Record<string, FilterQuery<Groups>> = {
+  protected buildTypesFilter(types?: string | string[]): QueryFilter<Groups> | null {
+    const conditions: Record<string, QueryFilter<Groups>> = {
       static: { type: { $nin: [GroupType.DYNAMIC, GroupType.SUPER] }, supergroup: null },
       dynamic: { type: GroupType.DYNAMIC },
       super: { type: GroupType.SUPER },

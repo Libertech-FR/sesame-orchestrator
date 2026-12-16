@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Document, Types, Schema as MongooseSchema } from 'mongoose';
 import { AbstractSchema } from '~/_common/abstracts/schemas/abstract.schema';
 import { FilterGroups } from '~/_common/functions/filter-schema-groups.function';
 import { MixedValue } from '~/_common/types/mixed-value.type';
@@ -82,7 +82,8 @@ export class Groups extends AbstractSchema {
   public customFields?: { [key: string]: MixedValue };
 }
 
-export const GroupsSchema = SchemaFactory.createForClass(Groups)
+// Type explicite : l'inférence de mongoose 9 dépasse la profondeur max lors de l'émission des .d.ts (TS2589)
+export const GroupsSchema: MongooseSchema<Groups> = SchemaFactory.createForClass(Groups)
   .plugin(historyPlugin, {
     collectionName: Groups.name,
   })

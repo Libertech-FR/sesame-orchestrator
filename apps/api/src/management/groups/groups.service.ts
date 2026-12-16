@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { OnEvent } from '@nestjs/event-emitter';
 import {
   Document,
-  FilterQuery,
+  QueryFilter,
   Model,
   ModifyResult,
   PipelineStage,
@@ -23,6 +23,7 @@ import {
 } from '~/_common/functions/filter-schema-groups.function';
 import { normalizeMongoFilterValues } from '~/_common/functions/normalize-mongo-filter-values';
 import { IdentityState } from '~/management/identities/_enums/states.enum';
+import { Identities } from '~/management/identities/_schemas/identities.schema';
 import { IdentitiesCrudService } from '~/management/identities/identities-crud.service';
 import { GroupsCreateDto, GroupsUpdateDto } from './_dto/groups.dto';
 import { GroupFamilies } from './_schemas/group-families.schema';
@@ -47,7 +48,7 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
   /**
    * Groupes dont l'appartenance n'est pas modifiable à la main
    */
-  public static readonly computedMembershipFilter: FilterQuery<Groups> = {
+  public static readonly computedMembershipFilter: QueryFilter<Groups> = {
     $or: [{ type: { $in: [GroupType.DYNAMIC, GroupType.SUPER] } }, { supergroup: { $ne: null } }],
   };
 
@@ -149,7 +150,7 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
    * Recherche paginée des groupes ; le tri sur `family` porte sur le nom de la famille et non sur son identifiant
    */
   public async search(
-    filter: FilterQuery<Groups>,
+    filter: QueryFilter<Groups>,
     projection: ProjectionType<Groups>,
     options: QueryOptions<Groups>,
   ): Promise<[unknown[], number]> {
@@ -205,11 +206,11 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
    */
   public async findMembers(
     _id: Types.ObjectId,
-    filter: FilterQuery<unknown> = {},
+    filter: QueryFilter<unknown> = {},
     options?: QueryOptions,
   ): Promise<[unknown[], number]> {
     const group = await this.findById<Groups>(_id, { member: 1 });
-    const memberFilter = { ...filter, _id: { $in: group.member || [] } };
+    const memberFilter = { ...filter, _id: { $in: group.member || [] } } as QueryFilter<Identities>;
 
     return await Promise.all([
       this.identities.model.find(memberFilter, GroupsService.memberProjection, options).lean().exec(),
@@ -375,7 +376,7 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
     const normalized = `${mail || ''}`.trim().toLowerCase();
     if (!normalized) return;
 
-    const groupFilter: FilterQuery<Groups> = { mail: normalized };
+    const groupFilter: QueryFilter<Groups> = { mail: normalized };
     if (excludeId) groupFilter._id = { $ne: excludeId };
     if (await this._model.exists(groupFilter).exec()) {
       throw new ConflictException(`L'adresse email <${normalized}> est déjà utilisée par un autre groupe`);
@@ -455,7 +456,7 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
    */
   public async findChildren(
     supergroupId: Types.ObjectId,
-    filter: FilterQuery<Groups> = {},
+    filter: QueryFilter<Groups> = {},
     options?: QueryOptions<Groups>,
   ): Promise<[unknown[], number]> {
     const match = this._model
@@ -619,7 +620,9 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
   }
 
   public async countDynamicMembers(filters?: FilterGroups | null): Promise<number> {
-    return await this.identities.model.countDocuments(this.buildDynamicFilter(filters)).exec();
+    return await this.identities.model
+      .countDocuments(this.buildDynamicFilter(filters) as QueryFilter<Identities>)
+      .exec();
   }
 
   /**
@@ -628,7 +631,7 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
    */
   protected async resolveDynamicMembers(filters?: FilterGroups | null): Promise<Types.ObjectId[]> {
     const found = await this.identities.model
-      .find(this.buildDynamicFilter(filters), { _id: 1 })
+      .find(this.buildDynamicFilter(filters) as QueryFilter<Identities>, { _id: 1 })
       .sort({ _id: 1 })
       .lean()
       .exec();
@@ -639,8 +642,8 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
   /**
    * Convertit le filtre stocké (clés signées) en filtre Mongo sur les identités non supprimées et synchronisables
    */
-  protected buildDynamicFilter(filters?: FilterGroups | null): FilterQuery<unknown> {
-    let filter: FilterQuery<unknown>;
+  protected buildDynamicFilter(filters?: FilterGroups | null): QueryFilter<unknown> {
+    let filter: QueryFilter<unknown>;
     try {
       filter = filterSchemaWithGroups(filters || {});
     } catch (error) {
@@ -650,12 +653,12 @@ export class GroupsService extends AbstractServiceSchema<Groups> {
     return normalizeMongoFilterValues({
       ...filter,
       deletedFlag: { $ne: true },
-      $and: [...((filter.$and as FilterQuery<unknown>[]) || []), { state: { $ne: IdentityState.DONT_SYNC } }],
+      $and: [...((filter.$and as QueryFilter<unknown>[]) || []), { state: { $ne: IdentityState.DONT_SYNC } }],
     });
   }
 
   protected async ensureCnAvailable(cn: string, excludeId?: Types.ObjectId): Promise<void> {
-    const filter: FilterQuery<Groups> = { cn: cn?.trim() };
+    const filter: QueryFilter<Groups> = { cn: cn?.trim() };
     if (excludeId) filter._id = { $ne: excludeId };
     if (await this._model.exists(filter).exec()) {
       throw new ConflictException(`Le groupe <${cn}> existe déjà`);

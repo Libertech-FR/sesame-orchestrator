@@ -5,7 +5,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { FactorydriveService } from '@tacxou/nestjs_module_factorydrive';
 import {
   Document,
-  FilterQuery,
+  QueryFilter,
   Model,
   ModifyResult,
   ProjectionType,
@@ -151,11 +151,11 @@ export class FilestorageService extends AbstractServiceSchema<Filestorage> {
   }
 
   public async findOne<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<Query<T, T, any, T>> {
-    const data = await super.findOne<Document<any, any, Filestorage> & Filestorage>(filter, projection, options)
+    const data = await super.findOne<Document<any, any, Filestorage> & Filestorage>(filter as QueryFilter<Document<any, any, Filestorage> & Filestorage>, projection, options)
     if (data.type === FsType.FILE) {
       const storageRequest = await this.storage.getDisk(data.namespace).exists(data.path)
       if (!storageRequest.exists) this.logger.warn(`Filestorage ${data._id} not found in storage`)
@@ -168,11 +168,11 @@ export class FilestorageService extends AbstractServiceSchema<Filestorage> {
   }
 
   public async findOneWithRawData<T extends Filestorage | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     projection?: ProjectionType<T> | null | undefined,
     options?: QueryOptions<T> | null | undefined,
   ): Promise<[Document<any, any, Filestorage> & Filestorage, NodeJS.ReadableStream | null, (Document<any, any, Filestorage> & Filestorage) | null]> {
-    const data = await super.findOne<Document<any, any, Filestorage> & Filestorage>(filter, projection, options)
+    const data = await super.findOne<Document<any, any, Filestorage> & Filestorage>(filter as QueryFilter<Document<any, any, Filestorage> & Filestorage>, projection, options)
     if (data.type === FsType.FILE) {
       const storageRequest = await this.storage.getDisk(data.namespace).exists(data.path)
       if (!storageRequest.exists) {
@@ -216,13 +216,13 @@ export class FilestorageService extends AbstractServiceSchema<Filestorage> {
   }
 
   public async upsertFile<T extends AbstractSchema | Document>(
-    filter?: FilterQuery<T>,
+    filter?: QueryFilter<T>,
     data?: FilestorageCreateDto & { file?: Express.Multer.File },
     options?: QueryOptions<T> & { rawResult: true },
   ) {
     let stored: Document<any, any, Filestorage> & Filestorage
     try {
-      stored = (await this.findOne<Filestorage>(filter, options as any)) as any
+      stored = (await this.findOne<Filestorage>(filter as QueryFilter<Filestorage>, options as any)) as any
     } catch (e) {
       if (e.status !== HttpStatus.NOT_FOUND) throw e
     }
@@ -249,12 +249,12 @@ export class FilestorageService extends AbstractServiceSchema<Filestorage> {
   }
 
   public async checkFingerprint<T extends AbstractSchema | Document>(
-    filters: FilterQuery<T>,
+    filters: QueryFilter<T>,
     fingerprint: string,
   ): Promise<void> {
     const file = await this.model
       .findOne(
-        { ...filters, fingerprint },
+        { ...filters, fingerprint } as QueryFilter<Filestorage>,
         {
           _id: 1,
         },

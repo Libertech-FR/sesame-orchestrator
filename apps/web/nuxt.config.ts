@@ -234,6 +234,12 @@ export default defineNuxtConfig({
   vite: {
     server: {
       allowedHosts: ['localhost', ...SESAME_ALLOWED_HOSTS],
+      fs: {
+        // GHSA-648h-gw55-m2g7 : le bundle Nitro de dev (.nuxt/dev/index.mjs) inline le runtimeConfig privé
+        // et reste servi via /_nuxt/@fs/... (pas de correctif Nuxt 3). On reprend le fix de Nuxt 4.6.3 en
+        // l'interdisant, tout en conservant la deny-list par défaut de Vite (remplacée si on la redéfinit).
+        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.nuxt/dev/**'],
+      },
       ...(IS_DEV && WEB_HMR_CLIENT_PORT
         ? {
             hmr: {

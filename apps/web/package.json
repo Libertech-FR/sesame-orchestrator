@@ -58,7 +58,7 @@
     "openapi-typescript": "^7.9.1",
     "pinia": "^3.0.3",
     "qs": "^6.17.2",
-    "quasar": "~2.24.0",
+    "quasar": "2.35.3",
     "radash": "^12.1.1",
     "reconnecting-eventsource": "^1.6.4",
     "sass": "^1.92.1",
